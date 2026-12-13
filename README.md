@@ -56,6 +56,12 @@ ID to add a sub-issue after both issue numbers are known. Forward references
 work. A sub-issue that already belongs to a different parent requires resolving
 that relationship in GitHub before pushing.
 
+Set `stacked_prs` on a parent to a list of its direct child IDs to show the
+implementation order for Stacked PRs. Push adds one managed block of links to
+the parent body and keeps the rest of the body. Reruns update the block in
+place, omitting the key keeps it, and `stacked_prs: []` removes it. Branches and
+pull requests are not created. Use `-n` to preview the order.
+
 
 ## Example File
 

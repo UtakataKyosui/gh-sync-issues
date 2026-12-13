@@ -17,6 +17,15 @@
         }
       }
     },
+    "invariant.stacked_pr_order": {
+      "verifier_symbols": {
+        "stackorder_test::TestStackedPROrder": {
+          "file": "stackorder_test.go",
+          "signature_hash": "dea919af1ce5bf0d63a430f65df61c1e05e6d84b4c902fc9da55b863d62701aa",
+          "body_hash": "9fa53af309e3780a835891b57b83a7ed027f212005ecaf8b65503f54699c974e"
+        }
+      }
+    },
     "invariant.sub_issue_sync": {
       "verifier_symbols": {
         "subissues_test::TestSubIssueSync": {

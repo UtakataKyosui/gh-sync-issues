@@ -2,6 +2,13 @@ import ael
 import ael.impl
 import ael.ref
 
+ael.Invariant("stacked_pr_order") {
+    title = "Show stacked PR order in the parent issue"
+    category = "consistency"
+    statement = "Push writes direct child links in stacked_prs order inside one managed block of the parent body. Other body text is kept, reruns do not duplicate the block, an omitted key preserves it, and an empty list removes it. Dry-run only previews the order."
+    scope = [ref.component("sync_cli")]
+}
+
 ael.Invariant("sub_issue_sync") {
     title = "Synchronize sub-issues after numbering"
     category = "consistency"
@@ -31,6 +38,7 @@ ael.Component("sync_cli") {
         ref.invariant("validated_issue_plan")
         ref.invariant("named_milestones")
         ref.invariant("sub_issue_sync")
+        ref.invariant("stacked_pr_order")
         ref.invariant("dry_run_read_only")
     ]
 }

@@ -252,6 +252,11 @@ func push(client githubClient, out io.Writer, path string, document *yaml.Node, 
 	if err != nil {
 		return err
 	}
+	stackOrders, err := prepareStackOrders(client, issues)
+	if err != nil {
+		return err
+	}
+	related = append(related, stackOrders...)
 	var created []string
 	for i := range issues {
 		issue := &issues[i]
@@ -288,7 +293,22 @@ func pushIssue(client githubClient, out io.Writer, path string, document *yaml.N
 		if err != nil {
 			return err
 		}
-		payload = changesFor(payload, current.fields())
+		currentFields := current.fields()
+		managedBlock := ""
+		if body, ok := currentFields["body"].(string); ok {
+			if text, block, found := splitStackBlock(body); found {
+				managedBlock = block
+				currentFields["body"] = nil
+				if text != "" {
+					currentFields["body"] = text
+				}
+			}
+		}
+		payload = changesFor(payload, currentFields)
+		if text, changed := payload["body"]; changed && managedBlock != "" {
+			bodyText, _ := text.(string)
+			payload["body"] = composeStackBody(bodyText, managedBlock)
+		}
 		if len(payload) == 0 {
 			return nil
 		}
