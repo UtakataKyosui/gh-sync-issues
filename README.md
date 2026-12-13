@@ -12,12 +12,12 @@ particular only the following fields are supported:
 - `body`: that is the first text box
 - `assignees`: a list of Github usernames
 - `labels`: a list of string labels (these are created if they don't exist)
+- `milestone`: the exact title of an existing repository milestone
+- `project`: a GitHub Projects v2 item with `owner`, `number`, and TEXT `fields`
 
 Not yet supported:
 
-- `milestones`
 - `comments`
-- `projects`
 
 ## Getting Started
 
@@ -51,6 +51,39 @@ to keep the file as-is, or `--update-input` to explicitly enable writeback.
 For existing issues, omit fields you want to keep and use `[]` to clear labels
 or assignees.
 
+Use a unique `id` to reference an issue from the same file. Set `parent` to that
+ID to add a sub-issue after both issue numbers are known. Forward references
+work. A sub-issue that already belongs to a different parent requires resolving
+that relationship in GitHub before pushing.
+
+Set `stacked_prs` on a parent to a list of its direct child IDs to show the
+implementation order for Stacked PRs. Push adds one managed block of links to
+the parent body and keeps the rest of the body. Reruns update the block in
+place, omitting the key keeps it, and `stacked_prs: []` removes it. Branches and
+pull requests are not created. Use `-n` to preview the order.
+
+Set `project` to add an issue to a user or organization Projects v2 board and set
+TEXT fields such as a version:
+
+```yaml
+- number: 8
+  project:
+    owner: my-org
+    number: 42
+    fields:
+      Version: "1.2.0"
+```
+Push checks that the project and fields exist and are TEXT before writing. Items
+already in the project are reused, fields with the same value are not rewritten,
+and omitting `project` or a field leaves it unchanged. The token needs the
+`project` scope (`gh auth refresh -s project`). After a partial failure, rerun push with the recorded numbers to continue.
+
+Pulling into a file that has `id`, `parent`, `stacked_prs`, or `project` keeps the
+plan. Pull updates only `title`, `body`, `assignees`, `labels`, and `milestone` of
+entries matched by `number`. Entry order, plan fields, entries without a number,
+and numbered entries GitHub did not list (for example closed issues) stay as they
+are, and newly listed issues are appended. The managed stacked PR block is not
+copied into `body`. Files without a plan are overwritten as before.
 
 ## Example File
 

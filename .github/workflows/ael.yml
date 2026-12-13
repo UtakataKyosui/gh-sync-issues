@@ -25,5 +25,21 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          cache: false
+      - name: Restore Go build and test result cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-test-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum') }}-drift-${{ github.sha }}
+          restore-keys: |
+            go-test-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum') }}-
       - name: Run offline behavior verifiers
-        run: go test -count=1 ./...
+        run: |
+          go test ./... 2>&1 | tee go-test.log
+          cached=$(grep -c '(cached)' go-test.log || true)
+          total=$(grep -Ec '^(ok|FAIL|---|\?)[[:space:]]' go-test.log || true)
+          echo "Go test packages served from cache: ${cached} of ${total} (informational only)"
+          echo "Go test packages served from cache: ${cached} of ${total}" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash

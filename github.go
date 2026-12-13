@@ -70,11 +70,15 @@ func (client githubClient) api(method, path string, payload fields, options ...s
 type namedLabel struct{ Name string }
 
 type githubIssue struct {
+	ID        int64
+	NodeID    string `json:"node_id"`
+	ParentURL string `json:"parent_issue_url"`
 	Number    int
 	Title     string
 	Body      *string
 	Assignees []struct{ Login string }
 	Labels    []namedLabel
+	Milestone *githubMilestone
 }
 
 func (issue githubIssue) fields() fields {
@@ -82,6 +86,9 @@ func (issue githubIssue) fields() fields {
 	result := fields{"title": values.Title, "body": nil, "assignees": values.Assignees, "labels": values.Labels}
 	if values.Body != nil {
 		result["body"] = *values.Body
+	}
+	if issue.Milestone != nil {
+		result["milestone"] = issue.Milestone.Number
 	}
 	return result
 }
@@ -92,6 +99,7 @@ type exportedIssue struct {
 	Body      *string
 	Assignees []string `yaml:",flow"`
 	Labels    []string `yaml:",flow"`
+	Milestone string   `yaml:",omitempty"`
 }
 
 func (issue githubIssue) export() exportedIssue {
@@ -103,7 +111,11 @@ func (issue githubIssue) export() exportedIssue {
 	for _, label := range issue.Labels {
 		labels = append(labels, label.Name)
 	}
-	return exportedIssue{issue.Number, issue.Title, issue.Body, assignees, labels}
+	result := exportedIssue{Number: issue.Number, Title: issue.Title, Body: issue.Body, Assignees: assignees, Labels: labels}
+	if issue.Milestone != nil {
+		result.Milestone = issue.Milestone.Title
+	}
+	return result
 }
 
 func listPages[T any](client githubClient, path string) ([][]T, error) {

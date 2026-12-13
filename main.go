@@ -69,7 +69,7 @@ func run(args []string, out io.Writer, command ghCommand) error {
 		if err != nil {
 			return err
 		}
-		return writeYAML(path, issues)
+		return pullInto(path, issues)
 	}
 
 	input, err := os.ReadFile(path)
@@ -107,9 +107,14 @@ func (flag noUpdateInput) Set(value string) error {
 }
 
 type inputIssue struct {
-	number int
-	node   *yaml.Node
-	fields fields
+	number    int
+	node      *yaml.Node
+	fields    fields
+	id        string
+	parent    string
+	stack     []string
+	milestone string
+	project   *projectSpec
 }
 
 func readIssues(input []byte) (*yaml.Node, []inputIssue, error) {
@@ -132,6 +137,9 @@ func readIssues(input []byte) (*yaml.Node, []inputIssue, error) {
 			return nil, nil, fmt.Errorf("issue %d: %w", index+1, err)
 		}
 		issues = append(issues, issue)
+	}
+	if err := validateIssuePlan(issues); err != nil {
+		return nil, nil, err
 	}
 	return &document, issues, nil
 }
@@ -156,6 +164,41 @@ func readIssue(node *yaml.Node) (inputIssue, error) {
 	for key, value := range values {
 		switch key {
 		case "number":
+		case "milestone":
+			name, ok := value.(string)
+			if !ok || strings.TrimSpace(name) == "" {
+				return issue, errors.New("milestone must be a non-empty title")
+			}
+			issue.milestone = name
+		case "project":
+			spec, err := readProject(value)
+			if err != nil {
+				return issue, err
+			}
+			issue.project = spec
+		case "id", "parent":
+			name, ok := value.(string)
+			if !ok || strings.TrimSpace(name) == "" {
+				return issue, fmt.Errorf("%s must be a non-empty string", key)
+			}
+			if key == "id" {
+				issue.id = name
+			} else {
+				issue.parent = name
+			}
+		case "stacked_prs":
+			list, ok := value.([]any)
+			if !ok {
+				return issue, errors.New("stacked_prs must be a sequence of IDs")
+			}
+			issue.stack = make([]string, 0, len(list))
+			for _, item := range list {
+				id, ok := item.(string)
+				if !ok || strings.TrimSpace(id) == "" {
+					return issue, errors.New("stacked_prs must contain only non-empty string IDs")
+				}
+				issue.stack = append(issue.stack, id)
+			}
 		case "title", "body":
 			if _, ok := value.(string); !ok && value != nil {
 				return issue, fmt.Errorf("%s must be a string", key)
@@ -209,60 +252,133 @@ func changesFor(wanted, current fields) fields {
 }
 
 func push(client githubClient, out io.Writer, path string, document *yaml.Node, issues []inputIssue, dryRun, updateInput bool) error {
-	for _, issue := range issues {
-		payload := issue.fields
-		if issue.number != 0 {
-			current, err := client.get(issue.number)
-			if err != nil {
-				return err
-			}
-			payload = changesFor(payload, current.fields())
-			if len(payload) == 0 {
-				continue
-			}
-			fmt.Fprintf(out, "=== Updating existing issue (#%d) ===\nChanges:\n", issue.number)
-		} else {
-			fmt.Fprintln(out, "=== Adding new issue ===")
-			for key, value := range payload {
-				if value == nil {
-					delete(payload, key)
-				}
-			}
+	if err := resolveMilestones(client, issues); err != nil {
+		return err
+	}
+	related, err := prepareSubIssues(client, issues)
+	if err != nil {
+		return err
+	}
+	stackOrders, err := prepareStackOrders(client, issues)
+	if err != nil {
+		return err
+	}
+	related = append(related, stackOrders...)
+	projectOperations, err := prepareProjects(client, issues)
+	if err != nil {
+		return err
+	}
+	related = append(related, projectOperations...)
+	var created []string
+	for i := range issues {
+		issue := &issues[i]
+		wasNew := issue.number == 0
+		err := pushIssue(client, out, path, document, issue, dryRun, updateInput)
+		if wasNew && issue.number != 0 {
+			created = append(created, issue.reference(i))
 		}
-		if err := encodeYAML(out, payload); err != nil {
-			return err
+		if err != nil {
+			pending := []string{"sync " + issue.reference(i)}
+			for j := i + 1; j < len(issues); j++ {
+				pending = append(pending, "sync "+issues[j].reference(j))
+			}
+			return incompletePush(err, created, append(pending, describeOperations(related)...))
 		}
+	}
+	for i, operation := range related {
 		if dryRun {
-			if issue.number == 0 {
-				fmt.Fprint(out, "\nNot added (dry run).\n\n")
-			} else {
-				fmt.Fprint(out, "\nNot updated (dry run).\n\n")
-			}
+			fmt.Fprintf(out, "%s (dry run).\n", operation.describe())
 			continue
 		}
-		number, err := client.save(issue.number, payload)
+		if err := operation.apply(); err != nil {
+			return incompletePush(err, created, describeOperations(related[i:]))
+		}
+		fmt.Fprintln(out, operation.describe()+".")
+	}
+	return nil
+}
+
+func pushIssue(client githubClient, out io.Writer, path string, document *yaml.Node, issue *inputIssue, dryRun, updateInput bool) error {
+	payload := issue.fields
+	if issue.number != 0 {
+		current, err := client.get(issue.number)
 		if err != nil {
 			return err
 		}
-		if issue.number != 0 {
-			fmt.Fprintln(out, "Updated.")
-			continue
+		currentFields := current.fields()
+		managedBlock := ""
+		if body, ok := currentFields["body"].(string); ok {
+			if text, block, found := splitStackBlock(body); found {
+				managedBlock = block
+				currentFields["body"] = nil
+				if text != "" {
+					currentFields["body"] = text
+				}
+			}
 		}
-		fmt.Fprintf(out, "Added (#%d).\n", number)
-		if !updateInput {
-			fmt.Fprintln(out, "=== Not updating input file. UPDATE MANUALLY ===")
-			continue
+		payload = changesFor(payload, currentFields)
+		if text, changed := payload["body"]; changed && managedBlock != "" {
+			bodyText, _ := text.(string)
+			payload["body"] = composeStackBody(bodyText, managedBlock)
 		}
-		var value yaml.Node
-		if err := value.Encode(number); err != nil {
-			return err
+		if len(payload) == 0 {
+			return nil
 		}
-		key := &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "number"}
-		issue.node.Content = append([]*yaml.Node{key, &value}, issue.node.Content...)
-		fmt.Fprintln(out, "=== Updating input file ===")
-		if err := replaceInput(path, document); err != nil {
-			return fmt.Errorf("recording created issue #%d in %s: %w", number, path, err)
+		fmt.Fprintf(out, "=== Updating existing issue (#%d) ===\nChanges:\n", issue.number)
+	} else {
+		if issue.id != "" {
+			fmt.Fprintf(out, "=== Adding new issue (%s) ===\n", issue.id)
+		} else {
+			fmt.Fprintln(out, "=== Adding new issue ===")
 		}
+		for key, value := range payload {
+			if value == nil {
+				delete(payload, key)
+			}
+		}
+	}
+	preview := payload
+	if _, changed := payload["milestone"]; changed {
+		preview = make(fields, len(payload))
+		for key, value := range payload {
+			preview[key] = value
+		}
+		preview["milestone"] = issue.milestone
+	}
+	if err := encodeYAML(out, preview); err != nil {
+		return err
+	}
+	if dryRun {
+		if issue.number == 0 {
+			fmt.Fprint(out, "\nNot added (dry run).\n\n")
+		} else {
+			fmt.Fprint(out, "\nNot updated (dry run).\n\n")
+		}
+		return nil
+	}
+	number, err := client.save(issue.number, payload)
+	if err != nil {
+		return err
+	}
+	if issue.number != 0 {
+		fmt.Fprintln(out, "Updated.")
+		return nil
+	}
+	issue.number = number
+	fmt.Fprintf(out, "Added (#%d).\n", number)
+	if !updateInput {
+		fmt.Fprintln(out, "=== Not updating input file. UPDATE MANUALLY ===")
+		return nil
+	}
+	var value yaml.Node
+	if err := value.Encode(number); err != nil {
+		return err
+	}
+	key := &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: "number"}
+	issue.node.Content = append([]*yaml.Node{key, &value}, issue.node.Content...)
+	fmt.Fprintln(out, "=== Updating input file ===")
+	if err := replaceInput(path, document); err != nil {
+		return fmt.Errorf("recording created issue #%d in %s: %w", number, path, err)
 	}
 	return nil
 }
