@@ -21,13 +21,17 @@ Not yet supported:
 
 ## Getting Started
 
-This is an installable Python package, however to be discoverable by `gh` it must be
-installed by `gh` directly using:
+Sign in with `gh auth login`, then install the extension from a published release:
 ```bash
-$ gh extension install jrs65/gh-sync-issues
+gh extension install UtakataKyosui/gh-sync-issues
 ```
-The first time the command is run it will construct a virtual environment and install
-its dependencies into it (primarily `ruamel.yaml` and `pygithub`).
+
+To install a local checkout with Go 1.24 or newer:
+
+```bash
+go build -o gh-sync-issues .
+gh extension install .
+```
 
 The first time you run you'll probably want to pull down any existing issues. That can be done by running
 ```bash
@@ -41,8 +45,11 @@ After making changes to the file you'll likely want to push the changes back up.
 ```bash
 $ gh sync-issues push issuesfile.yaml
 ```
-This will summarise any changes and push them up. To see what would be done without
-making changes you can use the `-n` option to do a dry-run.
+Use `-n` or `--dry-run` to preview changes without writing to GitHub or the YAML file.
+New issue numbers are written back to the file by default. Use `--no-update-input`
+to keep the file as-is, or `--update-input` to explicitly enable writeback.
+For existing issues, omit fields you want to keep and use `[]` to clear labels
+or assignees.
 
 
 ## Example File
