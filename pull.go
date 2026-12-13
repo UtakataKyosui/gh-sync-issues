@@ -1,7 +1,10 @@
 package main
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 
@@ -11,28 +14,45 @@ import (
 // planKeys are the YAML-only release plan fields that GitHub cannot supply.
 var planKeys = []string{"id", "parent", "stacked_prs", "project"}
 
-func hasPlanFields(input []byte) bool {
+// hasPlanFields reports whether input carries any YAML-only plan field. A
+// file that has content but cannot be read as a list of entries is an error, so
+// a plan with a syntax mistake is never mistaken for a file without a plan.
+func hasPlanFields(input []byte) (bool, error) {
+	if len(bytes.TrimSpace(input)) == 0 {
+		return false, nil
+	}
 	var entries []map[string]any
-	if yaml.Unmarshal(input, &entries) != nil {
-		return false
+	if err := yaml.Unmarshal(input, &entries); err != nil {
+		return false, err
 	}
 	for _, entry := range entries {
 		for _, key := range planKeys {
 			if _, ok := entry[key]; ok {
-				return true
+				return true, nil
 			}
 		}
 	}
-	return false
+	return false, nil
 }
 
-// pullInto writes pulled issues to path. A file without plan fields is
-// replaced as before. A file with a plan is merged: GitHub's regular fields
+// pullInto writes pulled issues to path. A missing or empty file, and a file
+// without plan fields, is replaced as before. A file that exists but cannot be
+// parsed is left untouched and reported as an error. A file with a plan is merged: GitHub's regular fields
 // replace the values of numbered entries, while order, unnumbered entries,
 // entries absent from the pull, and plan fields stay as they are.
 func pullInto(path string, pulled []exportedIssue) error {
 	input, err := os.ReadFile(path)
-	if err != nil || !hasPlanFields(input) {
+	if errors.Is(err, fs.ErrNotExist) {
+		return writeYAML(path, pulled)
+	}
+	if err != nil {
+		return err
+	}
+	hasPlan, err := hasPlanFields(input)
+	if err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
+	if !hasPlan {
 		return writeYAML(path, pulled)
 	}
 	document, issues, err := readIssues(input)
