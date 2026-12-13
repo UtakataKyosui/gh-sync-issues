@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -79,5 +80,56 @@ func TestPullPreservesPlan(t *testing.T) {
 	}
 	if text := fileText(t, legacy); strings.Contains(text, "stale") || !strings.Contains(text, "number: 9") {
 		t.Fatalf("legacy pull = %q", text)
+	}
+}
+
+func TestPullIntoKeepsUnparseablePlan(t *testing.T) {
+	const broken = "- id: root\n  title: [unclosed\n  stacked_prs: [a]\n"
+	path := issueFile(t, broken)
+	if err := pullInto(path, []exportedIssue{{Number: 1, Title: "Root"}}); err == nil {
+		t.Fatal("expected an error for a plan that cannot be parsed")
+	}
+	if got := fileText(t, path); got != broken {
+		t.Errorf("plan was modified:\n%s", got)
+	}
+}
+
+func TestPullIntoWritesMissingAndEmptyFiles(t *testing.T) {
+	pulled := []exportedIssue{{Number: 1, Title: "Root"}}
+	for name, setup := range map[string]func(*testing.T) string{
+		"empty":      func(t *testing.T) string { return issueFile(t, "") },
+		"whitespace": func(t *testing.T) string { return issueFile(t, "\n  \n") },
+		"missing": func(t *testing.T) string {
+			return filepath.Join(t.TempDir(), "new.yaml")
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := setup(t)
+			if err := pullInto(path, pulled); err != nil {
+				t.Fatal(err)
+			}
+			if got := fileText(t, path); !strings.Contains(got, "title: Root") {
+				t.Errorf("issues were not written:\n%s", got)
+			}
+		})
+	}
+}
+
+func TestPullClearsFieldsEmptiedOnGitHub(t *testing.T) {
+	const plan = "- id: a\n  number: 1\n  title: A\n  body: old\n  assignees: [bob]\n  labels: [bug]\n  milestone: v1\n"
+	path := issueFile(t, plan)
+	if err := pullInto(path, []exportedIssue{{Number: 1, Title: "A", Assignees: []string{}, Labels: []string{}}}); err != nil {
+		t.Fatal(err)
+	}
+	got := fileText(t, path)
+	for _, stale := range []string{"old", "bob", "bug", "milestone"} {
+		if strings.Contains(got, stale) {
+			t.Errorf("stale %q kept in:\n%s", stale, got)
+		}
+	}
+	for _, kept := range []string{"id: a", "assignees: []", "labels: []"} {
+		if !strings.Contains(got, kept) {
+			t.Errorf("missing %q in:\n%s", kept, got)
+		}
 	}
 }
