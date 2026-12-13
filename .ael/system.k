@@ -98,3 +98,38 @@ ael.Invariant("dry_run_read_only") {
     statement = "Push with --dry-run or -n may read GitHub data and report proposed changes. It leaves remote issues, remote labels, and the input file unchanged."
     scope = [ref.component("sync_cli")]
 }
+
+ael.Operation(ref.component("sync_cli"), "validate_plan") {
+    title = "Validate the issue plan"
+    statement = "Check IDs, parent references, and stacked PR orders in the YAML before any write."
+    interface = ref.interface("cli")
+    preserves = [ref.invariant("validated_issue_plan")]
+}
+
+ael.Operation(ref.component("sync_cli"), "sync_milestones") {
+    title = "Resolve named milestones"
+    statement = "Resolve each milestone title to a repository milestone before writing."
+    interface = ref.interface("cli")
+    preserves = [ref.invariant("named_milestones")]
+}
+
+ael.Operation(ref.component("sync_cli"), "sync_sub_issues") {
+    title = "Link sub-issues"
+    statement = "Plan sub-issue links from declared parents once issue numbers are known."
+    interface = ref.interface("cli")
+    preserves = [ref.invariant("sub_issue_sync")]
+}
+
+ael.Operation(ref.component("sync_cli"), "order_stacked_prs") {
+    title = "Write stacked PR order"
+    statement = "Plan the managed stacked PR block in each parent issue body."
+    interface = ref.interface("cli")
+    preserves = [ref.invariant("stacked_pr_order")]
+}
+
+ael.Operation(ref.component("sync_cli"), "sync_projects") {
+    title = "Sync Projects v2 items"
+    statement = "Plan Projects v2 item additions and text field updates for issues."
+    interface = ref.interface("cli")
+    preserves = [ref.invariant("project_version_sync")]
+}

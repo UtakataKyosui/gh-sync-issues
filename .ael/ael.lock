@@ -104,6 +104,29 @@
         }
       }
     },
+    "operation.sync_cli::order_stacked_prs": {
+      "signatures": {
+        "stackorder::composeStackBody": {
+          "file": "stackorder.go",
+          "signature_hash": "5b7194fb7f5d682860696380d2d76296387f013c4a9bf7635c8961f43bf54dde"
+        },
+        "stackorder::prepareStackOrders": {
+          "file": "stackorder.go",
+          "signature_hash": "27cff38a78dee3ae1a49169be921411226537b52f009eedfa6308f85216c2e24"
+        },
+        "stackorder::renderStackBlock": {
+          "file": "stackorder.go",
+          "signature_hash": "47bce9783edcad5c7d11309d3895d69d39d7f4b9ecf2a38d132f66cef078f6fb"
+        }
+      },
+      "verifier_symbols": {
+        "stackorder_test::TestStackedPROrder": {
+          "file": "stackorder_test.go",
+          "signature_hash": "dea919af1ce5bf0d63a430f65df61c1e05e6d84b4c902fc9da55b863d62701aa",
+          "body_hash": "9fa53af309e3780a835891b57b83a7ed027f212005ecaf8b65503f54699c974e"
+        }
+      }
+    },
     "operation.sync_cli::pull": {
       "signatures": {
         "github::githubClient::list": {
@@ -139,6 +162,82 @@
           "file": "main_test.go",
           "signature_hash": "5165d91badf2168ff296d8c96034629460f33cead163f6a149fedfffe1941298",
           "body_hash": "1e0366a691feaf1ea86ae37285a3f589e4261a88b1abc75898615bc1d9a35308"
+        }
+      }
+    },
+    "operation.sync_cli::sync_milestones": {
+      "signatures": {
+        "milestones::resolveMilestones": {
+          "file": "milestones.go",
+          "signature_hash": "137f7906f5495dbfd1bad90e5c65401193d63ac79bcc02412207a10d438eecb9"
+        }
+      },
+      "verifier_symbols": {
+        "milestones_test::TestMilestoneSync": {
+          "file": "milestones_test.go",
+          "signature_hash": "22a44bd999bf6222763fa35d7b8a6a998e3f10e9f18da0159504592cf8b3a786",
+          "body_hash": "c73a1c809ff5143a917cc74ecfc32cc5c924bd3eaf9fa410638270c582d77c47"
+        }
+      }
+    },
+    "operation.sync_cli::sync_projects": {
+      "signatures": {
+        "projects::githubClient::project": {
+          "file": "projects.go",
+          "signature_hash": "a3117be1d5de1215d621c7032c7fb7038046b9fd17010d579a696972a041f153"
+        },
+        "projects::githubClient::projectItems": {
+          "file": "projects.go",
+          "signature_hash": "d2270983d908ad6756faecc1ad7cbd6eb83354c45f6d1befb7e5af39ce128af9"
+        },
+        "projects::prepareProjects": {
+          "file": "projects.go",
+          "signature_hash": "3016ed240ade689a2a2956da7f36639ed34bd31491e9754dbf2596829610e474"
+        },
+        "projects::readProject": {
+          "file": "projects.go",
+          "signature_hash": "9a609a5ad6f3573c891516f8502a6c6122278bb80ad0ca6aacb9e58f251ebaf2"
+        }
+      },
+      "verifier_symbols": {
+        "projects_test::TestProjectSync": {
+          "file": "projects_test.go",
+          "signature_hash": "0a7f8494c0c1297bfc4f508100cd37def0889540a4b1d0f40478ed69189b6e6b",
+          "body_hash": "674d5c2148694d8ca1e188d77893d74ba056393ed3e0a6dc40d3bcc71da8bfa8"
+        }
+      }
+    },
+    "operation.sync_cli::sync_sub_issues": {
+      "signatures": {
+        "subissues::prepareSubIssues": {
+          "file": "subissues.go",
+          "signature_hash": "372e59b1763497b82331fe0e96b35d9ba17741133cf297bdb2da42174dfe5a67"
+        }
+      },
+      "verifier_symbols": {
+        "subissues_test::TestSubIssueSync": {
+          "file": "subissues_test.go",
+          "signature_hash": "c1b3ce2e78be1d694761f516ae3994e1f3ba8b618981b9c8c62c1f57fbbab627",
+          "body_hash": "2bb5e5176d2d3aae6ba708b046af2a909274c838d29bc5ad03c35c05d70f9398"
+        }
+      }
+    },
+    "operation.sync_cli::validate_plan": {
+      "signatures": {
+        "plan::incompletePush": {
+          "file": "plan.go",
+          "signature_hash": "c1f18ee395633c837f6f1b7d42faf9da26b6c933588f39fce6f592da11f3d7d6"
+        },
+        "plan::validateIssuePlan": {
+          "file": "plan.go",
+          "signature_hash": "9fdb2c734cae90a37682af91c8ae7b3a4e2985271aac4125a1671890cab70f0f"
+        }
+      },
+      "verifier_symbols": {
+        "plan_test::TestIssuePlanValidation": {
+          "file": "plan_test.go",
+          "signature_hash": "da3307b10d027b3d3f14101e2cd982a526a65153d9da2914ca2f9b196a392a98",
+          "body_hash": "46263566410098a3f8112812e64650173b7cacb0bb53da426b4587517846e5c3"
         }
       }
     }

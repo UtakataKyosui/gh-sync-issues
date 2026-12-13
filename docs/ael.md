@@ -14,6 +14,20 @@ AEL checks that the bound symbols and verifier tests still exist and match the l
 
 When changing a contract or verifier intentionally, inspect the behavior and spec together. Use `ael scan --path main.go --anchors` to look up Go anchors and `ael contract main.go` to inspect the obligations on the CLI implementation. Review the output from `ael lock --no-daemon` and the lock diff, then run `ael check --no-daemon --strict --yes` and the tests again.
 
+## Signature-locked operations
+
+Besides `push`, `pull`, and the CLI and YAML interfaces, each synchronization feature has its own operation in `.ael/system.k`. The bindings lock the signatures of the main entry functions, so changing a parameter or return type is reported as `drift/signature-changed`.
+
+| Operation | Invariant | Locked functions |
+| --- | --- | --- |
+| `validate_plan` | `validated_issue_plan` | `validateIssuePlan`, `incompletePush` |
+| `sync_milestones` | `named_milestones` | `resolveMilestones` |
+| `sync_sub_issues` | `sub_issue_sync` | `prepareSubIssues` |
+| `order_stacked_prs` | `stacked_pr_order` | `prepareStackOrders`, `renderStackBlock`, `composeStackBody` |
+| `sync_projects` | `project_version_sync` | `prepareProjects`, `readProject`, `githubClient::project`, `githubClient::projectItems` |
+
+Small helpers are not locked. When adding a feature, add an operation that preserves its invariant and bind its entry functions with `code`.
+
 ## Demonstrate signature drift
 
 In a disposable checkout of this commit, add an unused variadic parameter to the bound `run` function. Existing callers still compile, so this shows a change that the Go compiler alone accepts.

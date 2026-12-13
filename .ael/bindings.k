@@ -65,3 +65,44 @@ impl.Bind(ref.component("sync_cli").operation("pull")) {
 impl.Bind(ref.invariant("dry_run_read_only")) {
     verified_by = [impl.symbol("TestAELCLIContract::dry_run_is_read_only", file="ael_contract_test.go")]
 }
+
+impl.Bind(ref.component("sync_cli").operation("validate_plan")) {
+    code = [
+        impl.symbol("validateIssuePlan", file="plan.go")
+        impl.symbol("incompletePush", file="plan.go")
+    ]
+    verified_by = [impl.symbol("TestIssuePlanValidation", file="plan_test.go")]
+}
+
+impl.Bind(ref.component("sync_cli").operation("sync_milestones")) {
+    code = [
+        impl.symbol("resolveMilestones", file="milestones.go")
+    ]
+    verified_by = [impl.symbol("TestMilestoneSync", file="milestones_test.go")]
+}
+
+impl.Bind(ref.component("sync_cli").operation("sync_sub_issues")) {
+    code = [
+        impl.symbol("prepareSubIssues", file="subissues.go")
+    ]
+    verified_by = [impl.symbol("TestSubIssueSync", file="subissues_test.go")]
+}
+
+impl.Bind(ref.component("sync_cli").operation("order_stacked_prs")) {
+    code = [
+        impl.symbol("prepareStackOrders", file="stackorder.go")
+        impl.symbol("renderStackBlock", file="stackorder.go")
+        impl.symbol("composeStackBody", file="stackorder.go")
+    ]
+    verified_by = [impl.symbol("TestStackedPROrder", file="stackorder_test.go")]
+}
+
+impl.Bind(ref.component("sync_cli").operation("sync_projects")) {
+    code = [
+        impl.symbol("prepareProjects", file="projects.go")
+        impl.symbol("readProject", file="projects.go")
+        impl.symbol("githubClient::project", file="projects.go")
+        impl.symbol("githubClient::projectItems", file="projects.go")
+    ]
+    verified_by = [impl.symbol("TestProjectSync", file="projects_test.go")]
+}
