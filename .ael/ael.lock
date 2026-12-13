@@ -28,6 +28,11 @@
     },
     "invariant.pull_preserves_plan": {
       "verifier_symbols": {
+        "property_test::TestPropertyPullMerge": {
+          "file": "property_test.go",
+          "signature_hash": "0f9826a10b6e3782760e5d7b484a80c028288765f542d9d1b9bb41fd3801a66a",
+          "body_hash": "44fdb1480acfb9de67838b3abb2d9c40ec3170ea086f5b66cf717c5679f89d68"
+        },
         "pull_test::TestPullPreservesPlan": {
           "file": "pull_test.go",
           "signature_hash": "7f34b0589fa412cb669e55519081a4c4b24ab342de4a6ab921e2f866cf6054b9",
@@ -37,6 +42,11 @@
     },
     "invariant.stacked_pr_order": {
       "verifier_symbols": {
+        "property_test::TestPropertyStackBlock": {
+          "file": "property_test.go",
+          "signature_hash": "3cbd24b1d33b4a50e465ee6f40d6a67a263385d1641931164f633f83f6e8d293",
+          "body_hash": "0c05e2bd6c1af08a31b30e6c5a38869604947d8c74ea069473787893c4198033"
+        },
         "stackorder_test::TestStackedPROrder": {
           "file": "stackorder_test.go",
           "signature_hash": "dea919af1ce5bf0d63a430f65df61c1e05e6d84b4c902fc9da55b863d62701aa",
@@ -64,6 +74,11 @@
           "file": "plan_test.go",
           "signature_hash": "da3307b10d027b3d3f14101e2cd982a526a65153d9da2914ca2f9b196a392a98",
           "body_hash": "46263566410098a3f8112812e64650173b7cacb0bb53da426b4587517846e5c3"
+        },
+        "property_test::TestPropertyPlanValidation": {
+          "file": "property_test.go",
+          "signature_hash": "cd435720543c338c5ed9e38e9017340bbb1c7c90cf2fdaf5430f421d9e025499",
+          "body_hash": "68ad86bfa3df364f8f11f274425221f98c003cc954a065984a0c8a77c972deb9"
         }
       }
     },
@@ -120,6 +135,11 @@
         }
       },
       "verifier_symbols": {
+        "property_test::TestPropertyStackBlock": {
+          "file": "property_test.go",
+          "signature_hash": "3cbd24b1d33b4a50e465ee6f40d6a67a263385d1641931164f633f83f6e8d293",
+          "body_hash": "0c05e2bd6c1af08a31b30e6c5a38869604947d8c74ea069473787893c4198033"
+        },
         "stackorder_test::TestStackedPROrder": {
           "file": "stackorder_test.go",
           "signature_hash": "dea919af1ce5bf0d63a430f65df61c1e05e6d84b4c902fc9da55b863d62701aa",
@@ -142,6 +162,11 @@
         "ael_contract_test::TestAELCLIContract::pull_yaml_round_trip": {
           "file": "ael_contract_test.go",
           "body_hash": "8d27a0f25ba2428460c4b319356d8a8b0f6044345ce80bac7931b353daab7ff6"
+        },
+        "property_test::TestPropertyPullMerge": {
+          "file": "property_test.go",
+          "signature_hash": "0f9826a10b6e3782760e5d7b484a80c028288765f542d9d1b9bb41fd3801a66a",
+          "body_hash": "44fdb1480acfb9de67838b3abb2d9c40ec3170ea086f5b66cf717c5679f89d68"
         }
       }
     },
@@ -238,6 +263,11 @@
           "file": "plan_test.go",
           "signature_hash": "da3307b10d027b3d3f14101e2cd982a526a65153d9da2914ca2f9b196a392a98",
           "body_hash": "46263566410098a3f8112812e64650173b7cacb0bb53da426b4587517846e5c3"
+        },
+        "property_test::TestPropertyPlanValidation": {
+          "file": "property_test.go",
+          "signature_hash": "cd435720543c338c5ed9e38e9017340bbb1c7c90cf2fdaf5430f421d9e025499",
+          "body_hash": "68ad86bfa3df364f8f11f274425221f98c003cc954a065984a0c8a77c972deb9"
         }
       }
     }

@@ -6,11 +6,17 @@ impl.Bind(ref.invariant("project_version_sync")) {
 }
 
 impl.Bind(ref.invariant("pull_preserves_plan")) {
-    verified_by = [impl.symbol("TestPullPreservesPlan", file="pull_test.go")]
+    verified_by = [
+        impl.symbol("TestPullPreservesPlan", file="pull_test.go")
+        impl.symbol("TestPropertyPullMerge", file="property_test.go")
+    ]
 }
 
 impl.Bind(ref.invariant("stacked_pr_order")) {
-    verified_by = [impl.symbol("TestStackedPROrder", file="stackorder_test.go")]
+    verified_by = [
+        impl.symbol("TestStackedPROrder", file="stackorder_test.go")
+        impl.symbol("TestPropertyStackBlock", file="property_test.go")
+    ]
 }
 
 impl.Bind(ref.invariant("sub_issue_sync")) {
@@ -24,6 +30,7 @@ impl.Bind(ref.invariant("named_milestones")) {
 impl.Bind(ref.invariant("validated_issue_plan")) {
     verified_by = [
         impl.symbol("TestIssuePlanValidation", file="plan_test.go")
+        impl.symbol("TestPropertyPlanValidation", file="property_test.go")
         impl.symbol("TestPushKeepsCreatedNumberAfterLaterFailure", file="main_test.go")
     ]
 }
@@ -59,7 +66,10 @@ impl.Bind(ref.component("sync_cli").operation("pull")) {
         impl.symbol("githubClient::list", file="github.go")
         impl.symbol("pullInto", file="pull.go")
     ]
-    verified_by = [impl.symbol("TestAELCLIContract::pull_yaml_round_trip", file="ael_contract_test.go")]
+    verified_by = [
+        impl.symbol("TestAELCLIContract::pull_yaml_round_trip", file="ael_contract_test.go")
+        impl.symbol("TestPropertyPullMerge", file="property_test.go")
+    ]
 }
 
 impl.Bind(ref.invariant("dry_run_read_only")) {
@@ -71,7 +81,10 @@ impl.Bind(ref.component("sync_cli").operation("validate_plan")) {
         impl.symbol("validateIssuePlan", file="plan.go")
         impl.symbol("incompletePush", file="plan.go")
     ]
-    verified_by = [impl.symbol("TestIssuePlanValidation", file="plan_test.go")]
+    verified_by = [
+        impl.symbol("TestIssuePlanValidation", file="plan_test.go")
+        impl.symbol("TestPropertyPlanValidation", file="property_test.go")
+    ]
 }
 
 impl.Bind(ref.component("sync_cli").operation("sync_milestones")) {
@@ -94,7 +107,10 @@ impl.Bind(ref.component("sync_cli").operation("order_stacked_prs")) {
         impl.symbol("renderStackBlock", file="stackorder.go")
         impl.symbol("composeStackBody", file="stackorder.go")
     ]
-    verified_by = [impl.symbol("TestStackedPROrder", file="stackorder_test.go")]
+    verified_by = [
+        impl.symbol("TestStackedPROrder", file="stackorder_test.go")
+        impl.symbol("TestPropertyStackBlock", file="property_test.go")
+    ]
 }
 
 impl.Bind(ref.component("sync_cli").operation("sync_projects")) {
