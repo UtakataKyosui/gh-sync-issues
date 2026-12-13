@@ -1,6 +1,10 @@
 import ael.impl
 import ael.ref
 
+impl.Bind(ref.invariant("sub_issue_sync")) {
+    verified_by = [impl.symbol("TestSubIssueSync", file="subissues_test.go")]
+}
+
 impl.Bind(ref.invariant("named_milestones")) {
     verified_by = [impl.symbol("TestMilestoneSync", file="milestones_test.go")]
 }

@@ -51,6 +51,11 @@ to keep the file as-is, or `--update-input` to explicitly enable writeback.
 For existing issues, omit fields you want to keep and use `[]` to clear labels
 or assignees.
 
+Use a unique `id` to reference an issue from the same file. Set `parent` to that
+ID to add a sub-issue after both issue numbers are known. Forward references
+work. A sub-issue that already belongs to a different parent requires resolving
+that relationship in GitHub before pushing.
+
 
 ## Example File
 

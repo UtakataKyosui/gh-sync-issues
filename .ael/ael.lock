@@ -17,6 +17,15 @@
         }
       }
     },
+    "invariant.sub_issue_sync": {
+      "verifier_symbols": {
+        "subissues_test::TestSubIssueSync": {
+          "file": "subissues_test.go",
+          "signature_hash": "c1b3ce2e78be1d694761f516ae3994e1f3ba8b618981b9c8c62c1f57fbbab627",
+          "body_hash": "2bb5e5176d2d3aae6ba708b046af2a909274c838d29bc5ad03c35c05d70f9398"
+        }
+      }
+    },
     "invariant.validated_issue_plan": {
       "verifier_symbols": {
         "main_test::TestPushKeepsCreatedNumberAfterLaterFailure": {

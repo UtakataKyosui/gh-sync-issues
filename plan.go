@@ -5,6 +5,19 @@ import (
 	"strings"
 )
 
+type issueOperation struct {
+	describe func() string
+	apply    func() error
+}
+
+func describeOperations(operations []issueOperation) []string {
+	descriptions := make([]string, 0, len(operations))
+	for _, operation := range operations {
+		descriptions = append(descriptions, operation.describe())
+	}
+	return descriptions
+}
+
 func indexIssueIDs(issues []inputIssue) map[string]*inputIssue {
 	byID := make(map[string]*inputIssue, len(issues))
 	for i := range issues {

@@ -248,6 +248,10 @@ func push(client githubClient, out io.Writer, path string, document *yaml.Node, 
 	if err := resolveMilestones(client, issues); err != nil {
 		return err
 	}
+	related, err := prepareSubIssues(client, issues)
+	if err != nil {
+		return err
+	}
 	var created []string
 	for i := range issues {
 		issue := &issues[i]
@@ -261,8 +265,18 @@ func push(client githubClient, out io.Writer, path string, document *yaml.Node, 
 			for j := i + 1; j < len(issues); j++ {
 				pending = append(pending, "sync "+issues[j].reference(j))
 			}
-			return incompletePush(err, created, pending)
+			return incompletePush(err, created, append(pending, describeOperations(related)...))
 		}
+	}
+	for i, operation := range related {
+		if dryRun {
+			fmt.Fprintf(out, "%s (dry run).\n", operation.describe())
+			continue
+		}
+		if err := operation.apply(); err != nil {
+			return incompletePush(err, created, describeOperations(related[i:]))
+		}
+		fmt.Fprintln(out, operation.describe()+".")
 	}
 	return nil
 }

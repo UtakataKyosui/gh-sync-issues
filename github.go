@@ -70,6 +70,8 @@ func (client githubClient) api(method, path string, payload fields, options ...s
 type namedLabel struct{ Name string }
 
 type githubIssue struct {
+	ID        int64
+	ParentURL string `json:"parent_issue_url"`
 	Number    int
 	Title     string
 	Body      *string

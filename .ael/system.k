@@ -2,6 +2,13 @@ import ael
 import ael.impl
 import ael.ref
 
+ael.Invariant("sub_issue_sync") {
+    title = "Synchronize sub-issues after numbering"
+    category = "consistency"
+    statement = "Push links declared parent relationships after issue numbers are known. Existing links are kept and a conflicting parent prevents reassignment. Dry-run only previews links."
+    scope = [ref.component("sync_cli")]
+}
+
 ael.Invariant("named_milestones") {
     title = "Synchronize named milestones"
     category = "consistency"
@@ -23,6 +30,7 @@ ael.Component("sync_cli") {
     preserves = [
         ref.invariant("validated_issue_plan")
         ref.invariant("named_milestones")
+        ref.invariant("sub_issue_sync")
         ref.invariant("dry_run_read_only")
     ]
 }
