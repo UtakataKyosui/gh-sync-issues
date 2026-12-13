@@ -12,7 +12,8 @@ particular only the following fields are supported:
 - `body`: that is the first text box
 - `assignees`: a list of Github usernames
 - `labels`: a list of string labels (these are created if they don't exist)
-- `milestone`: the exact title of an existing repository milestone
+- `milestone`: the exact title of an existing repository milestone (push fails if
+  it is not found or the title is ambiguous)
 - `project`: a GitHub Projects v2 item with `owner`, `number`, and TEXT `fields`
 
 Not yet supported:
@@ -38,8 +39,8 @@ The first time you run you'll probably want to pull down any existing issues. Th
 $ gh sync-issues pull issuesfile.yaml
 ```
 which will try to identify the current repo and pull any existing issues into the
-`issuefile.yaml` file. To specify a different source repository, use the `--repo`
-option.
+`issuesfile.yaml` file. To specify a different repository, use the `--repo OWNER/NAME`
+option (accepted by both `pull` and `push`).
 
 After making changes to the file you'll likely want to push the changes back up. This can be done using
 ```bash
@@ -101,3 +102,18 @@ copied into `body`. Files without a plan are overwritten as before.
   assignees: []
   labels: [label]
 ```
+
+## Agent Skill
+
+An Agent Skill that teaches coding agents how to use this extension is available
+through the [skills](https://github.com/vercel-labs/skills) CLI:
+
+```bash
+npx skills add UtakataKyosui/gh-sync-issues -s gh-sync-issues
+```
+
+## Development
+
+Run the offline tests, which use a fake GitHub backend, with `go test ./...`.
+The pull and push CLI contract and the YAML plan features are also checked with
+[AEL](docs/ael.md), and the CI test cache is described in [docs/ci.md](docs/ci.md).
