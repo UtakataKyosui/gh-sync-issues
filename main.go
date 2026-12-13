@@ -69,7 +69,7 @@ func run(args []string, out io.Writer, command ghCommand) error {
 		if err != nil {
 			return err
 		}
-		return writeYAML(path, issues)
+		return pullInto(path, issues)
 	}
 
 	input, err := os.ReadFile(path)

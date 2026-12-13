@@ -26,6 +26,15 @@
         }
       }
     },
+    "invariant.pull_preserves_plan": {
+      "verifier_symbols": {
+        "pull_test::TestPullPreservesPlan": {
+          "file": "pull_test.go",
+          "signature_hash": "7f34b0589fa412cb669e55519081a4c4b24ab342de4a6ab921e2f866cf6054b9",
+          "body_hash": "7a974da638c25cebc756a9a67497fd827971a51aaea9fc3fea99da481d2c30c1"
+        }
+      }
+    },
     "invariant.stacked_pr_order": {
       "verifier_symbols": {
         "stackorder_test::TestStackedPROrder": {
@@ -100,6 +109,10 @@
         "github::githubClient::list": {
           "file": "github.go",
           "signature_hash": "7d113fd013267e42a8f3d754d3c08fac10873faba3ed040d84f62c4df7407a2a"
+        },
+        "pull::pullInto": {
+          "file": "pull.go",
+          "signature_hash": "ea4ca52677d22a9849b1eb437e2f4c6ca49321f1af56d45bffac258e00988aaf"
         }
       },
       "verifier_symbols": {

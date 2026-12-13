@@ -76,8 +76,14 @@ TEXT fields such as a version:
 Push checks that the project and fields exist and are TEXT before writing. Items
 already in the project are reused, fields with the same value are not rewritten,
 and omitting `project` or a field leaves it unchanged. The token needs the
-`project` scope (`gh auth refresh -s project`). Pull does not export `project`.
-After a partial failure, rerun push with the recorded numbers to continue.
+`project` scope (`gh auth refresh -s project`). After a partial failure, rerun push with the recorded numbers to continue.
+
+Pulling into a file that has `id`, `parent`, `stacked_prs`, or `project` keeps the
+plan. Pull updates only `title`, `body`, `assignees`, `labels`, and `milestone` of
+entries matched by `number`. Entry order, plan fields, entries without a number,
+and numbered entries GitHub did not list (for example closed issues) stay as they
+are, and newly listed issues are appended. The managed stacked PR block is not
+copied into `body`. Files without a plan are overwritten as before.
 
 ## Example File
 

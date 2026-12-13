@@ -2,6 +2,13 @@ import ael
 import ael.impl
 import ael.ref
 
+ael.Invariant("pull_preserves_plan") {
+    title = "Keep the release plan when pulling"
+    category = "consistency"
+    statement = "Pull updates only GitHub's regular fields of numbered entries in a YAML file that has a plan. Plan fields, entry order, unnumbered entries, and numbered entries missing from the pull are kept, new issues are appended, and the managed stacked PR block is not stored in body. A file without a plan is replaced as before."
+    scope = [ref.component("sync_cli")]
+}
+
 ael.Invariant("project_version_sync") {
     title = "Synchronize Projects v2 items and text fields"
     category = "consistency"
@@ -47,6 +54,7 @@ ael.Component("sync_cli") {
         ref.invariant("sub_issue_sync")
         ref.invariant("stacked_pr_order")
         ref.invariant("project_version_sync")
+        ref.invariant("pull_preserves_plan")
         ref.invariant("dry_run_read_only")
     ]
 }
@@ -70,6 +78,7 @@ ael.Operation(ref.component("sync_cli"), "pull") {
     statement = "Fetch issues from the selected repository and write their supported fields to YAML."
     interface = ref.interface("cli")
     post = ["Write a YAML sequence that can be supplied to push."]
+    preserves = [ref.invariant("pull_preserves_plan")]
 }
 
 ael.Operation(ref.component("sync_cli"), "push") {

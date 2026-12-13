@@ -5,6 +5,10 @@ impl.Bind(ref.invariant("project_version_sync")) {
     verified_by = [impl.symbol("TestProjectSync", file="projects_test.go")]
 }
 
+impl.Bind(ref.invariant("pull_preserves_plan")) {
+    verified_by = [impl.symbol("TestPullPreservesPlan", file="pull_test.go")]
+}
+
 impl.Bind(ref.invariant("stacked_pr_order")) {
     verified_by = [impl.symbol("TestStackedPROrder", file="stackorder_test.go")]
 }
@@ -51,7 +55,10 @@ impl.Bind(ref.component("sync_cli").operation("push")) {
 }
 
 impl.Bind(ref.component("sync_cli").operation("pull")) {
-    code = [impl.symbol("githubClient::list", file="github.go")]
+    code = [
+        impl.symbol("githubClient::list", file="github.go")
+        impl.symbol("pullInto", file="pull.go")
+    ]
     verified_by = [impl.symbol("TestAELCLIContract::pull_yaml_round_trip", file="ael_contract_test.go")]
 }
 
