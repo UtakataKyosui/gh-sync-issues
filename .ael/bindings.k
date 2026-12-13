@@ -1,6 +1,13 @@
 import ael.impl
 import ael.ref
 
+impl.Bind(ref.invariant("validated_issue_plan")) {
+    verified_by = [
+        impl.symbol("TestIssuePlanValidation", file="plan_test.go")
+        impl.symbol("TestPushKeepsCreatedNumberAfterLaterFailure", file="main_test.go")
+    ]
+}
+
 impl.Bind(ref.component("sync_cli")) {
     owns = [impl.glob("*.go")]
 }

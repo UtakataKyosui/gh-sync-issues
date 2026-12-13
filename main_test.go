@@ -136,7 +136,9 @@ func TestPushKeepsCreatedNumberAfterLaterFailure(t *testing.T) {
 	failed.err = errors.New("gh: permission denied")
 	command := fakeGH(t, apiCall("GET", "", "", "{}"), apiCall("POST", "/issues", `{"title":"First"}`, `{"number":2}`), failed)
 	err := run([]string{"push", path, "--repo=owner/repo"}, &bytes.Buffer{}, command)
-	if !errors.Is(err, failed.err) || !strings.Contains(fileText(t, path), "number: 2") {
+	if !errors.Is(err, failed.err) || !strings.Contains(fileText(t, path), "number: 2") ||
+		!strings.Contains(err.Error(), "Created issues: #2") ||
+		!strings.Contains(err.Error(), "Incomplete operations: sync YAML entry 2") {
 		t.Fatalf("unexpected result after failure: %v", err)
 	}
 }

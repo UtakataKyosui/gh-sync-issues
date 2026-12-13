@@ -8,6 +8,20 @@
         }
       }
     },
+    "invariant.validated_issue_plan": {
+      "verifier_symbols": {
+        "main_test::TestPushKeepsCreatedNumberAfterLaterFailure": {
+          "file": "main_test.go",
+          "signature_hash": "2b1159cf52048f711a2b0205f914c72511ae627dc3da76d6ded9947c277f3000",
+          "body_hash": "eeaf66f405c3a60d3eb847c1a184e46fe0aedd4d64920cbce7329c89380ddb6c"
+        },
+        "plan_test::TestIssuePlanValidation": {
+          "file": "plan_test.go",
+          "signature_hash": "da3307b10d027b3d3f14101e2cd982a526a65153d9da2914ca2f9b196a392a98",
+          "body_hash": "46263566410098a3f8112812e64650173b7cacb0bb53da426b4587517846e5c3"
+        }
+      }
+    },
     "interface.cli": {
       "signatures": {
         "main::run": {

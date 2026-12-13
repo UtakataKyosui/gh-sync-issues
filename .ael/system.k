@@ -2,11 +2,21 @@ import ael
 import ael.impl
 import ael.ref
 
+ael.Invariant("validated_issue_plan") {
+    title = "Validate the issue plan before writing"
+    category = "consistency"
+    statement = "YAML IDs are unique and parent references are acyclic. Stacked PR orders contain unique direct child IDs. Push reports recorded issue numbers and incomplete operations on failure."
+    scope = [ref.component("sync_cli")]
+}
+
 ael.Component("sync_cli") {
     title = "Issue synchronization CLI"
     statement = "Synchronizes GitHub issues with a local YAML file."
     implements = [ref.interface("cli"), ref.interface("issue_yaml")]
-    preserves = [ref.invariant("dry_run_read_only")]
+    preserves = [
+        ref.invariant("validated_issue_plan")
+        ref.invariant("dry_run_read_only")
+    ]
 }
 
 ael.Interface("cli") {
