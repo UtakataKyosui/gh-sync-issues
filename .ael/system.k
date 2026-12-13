@@ -1,0 +1,49 @@
+import ael
+import ael.impl
+import ael.ref
+
+ael.Component("sync_cli") {
+    title = "Issue synchronization CLI"
+    statement = "Synchronizes GitHub issues with a local YAML file."
+    implements = [ref.interface("cli"), ref.interface("issue_yaml")]
+    preserves = [ref.invariant("dry_run_read_only")]
+}
+
+ael.Interface("cli") {
+    title = "gh sync-issues commands"
+    mechanism = "api"
+    statement = "Pull takes an output path. Push takes an input path and accepts dry-run and input update options. Both commands accept --repo."
+    compatibility = "Preserve the existing gh extension invocation and command options."
+}
+
+ael.Interface("issue_yaml") {
+    title = "Issue YAML format"
+    mechanism = "format"
+    statement = "The YAML document is a sequence of issues with number, title, body, assignees, and labels fields."
+    compatibility = "Existing issue files remain usable. A number selects an existing issue. A new issue omits number and requires title."
+}
+
+ael.Operation(ref.component("sync_cli"), "pull") {
+    title = "Pull issues"
+    statement = "Fetch issues from the selected repository and write their supported fields to YAML."
+    interface = ref.interface("cli")
+    post = ["Write a YAML sequence that can be supplied to push."]
+}
+
+ael.Operation(ref.component("sync_cli"), "push") {
+    title = "Push issues"
+    statement = "Use numbered entries to update existing issues and unnumbered entries to create issues."
+    interface = ref.interface("cli")
+    post = [
+        "An omitted field on an existing issue leaves that field unchanged. An explicit empty list clears assignees or labels."
+        "Successful creation records the new number in the input file by default. --no-update-input leaves the input file unchanged."
+    ]
+    preserves = [ref.invariant("dry_run_read_only")]
+}
+
+ael.Invariant("dry_run_read_only") {
+    title = "Dry-run is read-only"
+    category = "safety"
+    statement = "Push with --dry-run or -n may read GitHub data and report proposed changes. It leaves remote issues, remote labels, and the input file unchanged."
+    scope = [ref.component("sync_cli")]
+}

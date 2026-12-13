@@ -1,0 +1,83 @@
+{
+  "entities": {
+    "invariant.dry_run_read_only": {
+      "verifier_symbols": {
+        "ael_contract_test::TestAELCLIContract::dry_run_is_read_only": {
+          "file": "ael_contract_test.go",
+          "body_hash": "3b0ee528395e9ad314fcff3e08bc7ebc35cf9dd491d43c5710947b9d2b74cc41"
+        }
+      }
+    },
+    "interface.cli": {
+      "signatures": {
+        "main::run": {
+          "file": "main.go",
+          "signature_hash": "4bb258c53190ad9058b53379d846e758253ad24b1b9dcee342e7ff20b6df69f4"
+        }
+      },
+      "verifier_symbols": {
+        "ael_contract_test::TestAELCLIContract": {
+          "file": "ael_contract_test.go",
+          "signature_hash": "8809344bc99a34d2cbcbcc7e6b86e249c168d3e9bcbb599744d9f28c29f8d8b0",
+          "body_hash": "a69ab723f0ee11a9228c562bdd48e867864689e33d916f7d827d6428b0e49efa"
+        }
+      }
+    },
+    "interface.issue_yaml": {
+      "signatures": {
+        "main::changesFor": {
+          "file": "main.go",
+          "signature_hash": "66ac0aa29c79ade14d1dd51e2db1d7562445dc72065d1b08605782e65010d644"
+        },
+        "main::readIssues": {
+          "file": "main.go",
+          "signature_hash": "8f32e7055504358f8f6da00c53b87aa814c307dc50e0be0dc7d497b41f6466fa"
+        },
+        "main::writeYAML": {
+          "file": "main.go",
+          "signature_hash": "9f45a4af3902fbf4beacdeff04aaf06a2c70f744f4ab6bdb250abab57c7902a5"
+        }
+      },
+      "verifier_symbols": {
+        "ael_contract_test::TestAELCLIContract::pull_yaml_round_trip": {
+          "file": "ael_contract_test.go",
+          "body_hash": "8d27a0f25ba2428460c4b319356d8a8b0f6044345ce80bac7931b353daab7ff6"
+        }
+      }
+    },
+    "operation.sync_cli::pull": {
+      "signatures": {
+        "github::githubClient::list": {
+          "file": "github.go",
+          "signature_hash": "7d113fd013267e42a8f3d754d3c08fac10873faba3ed040d84f62c4df7407a2a"
+        }
+      },
+      "verifier_symbols": {
+        "ael_contract_test::TestAELCLIContract::pull_yaml_round_trip": {
+          "file": "ael_contract_test.go",
+          "body_hash": "8d27a0f25ba2428460c4b319356d8a8b0f6044345ce80bac7931b353daab7ff6"
+        }
+      }
+    },
+    "operation.sync_cli::push": {
+      "signatures": {
+        "main::push": {
+          "file": "main.go",
+          "signature_hash": "7effbb0919a81bb3ca138c07518a28e291dfabbce3a4ed1e4182996cb12f24fa"
+        }
+      },
+      "verifier_symbols": {
+        "main_test::TestPushNoUpdateInput": {
+          "file": "main_test.go",
+          "signature_hash": "44a9ada500f63d577aff999c360ecfc8c9dd2b67caafdc0cda3a3c0fbe927f44",
+          "body_hash": "da6142da1933fece96490fe9d7d66478b5f8c58a5594e9f8a84ee35feb45f0b4"
+        },
+        "main_test::TestPushWritesOnlyChangedFieldsAndRecordsCreatedNumber": {
+          "file": "main_test.go",
+          "signature_hash": "5165d91badf2168ff296d8c96034629460f33cead163f6a149fedfffe1941298",
+          "body_hash": "1e0366a691feaf1ea86ae37285a3f589e4261a88b1abc75898615bc1d9a35308"
+        }
+      }
+    }
+  }
+}
