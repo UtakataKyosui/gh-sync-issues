@@ -107,12 +107,13 @@ func (flag noUpdateInput) Set(value string) error {
 }
 
 type inputIssue struct {
-	number int
-	node   *yaml.Node
-	fields fields
-	id     string
-	parent string
-	stack  []string
+	number    int
+	node      *yaml.Node
+	fields    fields
+	id        string
+	parent    string
+	stack     []string
+	milestone string
 }
 
 func readIssues(input []byte) (*yaml.Node, []inputIssue, error) {
@@ -162,6 +163,12 @@ func readIssue(node *yaml.Node) (inputIssue, error) {
 	for key, value := range values {
 		switch key {
 		case "number":
+		case "milestone":
+			name, ok := value.(string)
+			if !ok || strings.TrimSpace(name) == "" {
+				return issue, errors.New("milestone must be a non-empty title")
+			}
+			issue.milestone = name
 		case "id", "parent":
 			name, ok := value.(string)
 			if !ok || strings.TrimSpace(name) == "" {
@@ -238,6 +245,9 @@ func changesFor(wanted, current fields) fields {
 }
 
 func push(client githubClient, out io.Writer, path string, document *yaml.Node, issues []inputIssue, dryRun, updateInput bool) error {
+	if err := resolveMilestones(client, issues); err != nil {
+		return err
+	}
 	var created []string
 	for i := range issues {
 		issue := &issues[i]
@@ -281,7 +291,15 @@ func pushIssue(client githubClient, out io.Writer, path string, document *yaml.N
 			}
 		}
 	}
-	if err := encodeYAML(out, payload); err != nil {
+	preview := payload
+	if _, changed := payload["milestone"]; changed {
+		preview = make(fields, len(payload))
+		for key, value := range payload {
+			preview[key] = value
+		}
+		preview["milestone"] = issue.milestone
+	}
+	if err := encodeYAML(out, preview); err != nil {
 		return err
 	}
 	if dryRun {

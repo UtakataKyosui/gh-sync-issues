@@ -8,6 +8,15 @@
         }
       }
     },
+    "invariant.named_milestones": {
+      "verifier_symbols": {
+        "milestones_test::TestMilestoneSync": {
+          "file": "milestones_test.go",
+          "signature_hash": "22a44bd999bf6222763fa35d7b8a6a998e3f10e9f18da0159504592cf8b3a786",
+          "body_hash": "c73a1c809ff5143a917cc74ecfc32cc5c924bd3eaf9fa410638270c582d77c47"
+        }
+      }
+    },
     "invariant.validated_issue_plan": {
       "verifier_symbols": {
         "main_test::TestPushKeepsCreatedNumberAfterLaterFailure": {

@@ -12,10 +12,10 @@ particular only the following fields are supported:
 - `body`: that is the first text box
 - `assignees`: a list of Github usernames
 - `labels`: a list of string labels (these are created if they don't exist)
+- `milestone`: the exact title of an existing repository milestone
 
 Not yet supported:
 
-- `milestones`
 - `comments`
 - `projects`
 

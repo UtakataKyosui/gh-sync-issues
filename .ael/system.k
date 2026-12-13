@@ -2,6 +2,13 @@ import ael
 import ael.impl
 import ael.ref
 
+ael.Invariant("named_milestones") {
+    title = "Synchronize named milestones"
+    category = "consistency"
+    statement = "Push resolves the exact repository milestone title before writing. Omitted milestones are preserved, output shows the title, and pull exports assigned titles."
+    scope = [ref.component("sync_cli")]
+}
+
 ael.Invariant("validated_issue_plan") {
     title = "Validate the issue plan before writing"
     category = "consistency"
@@ -15,6 +22,7 @@ ael.Component("sync_cli") {
     implements = [ref.interface("cli"), ref.interface("issue_yaml")]
     preserves = [
         ref.invariant("validated_issue_plan")
+        ref.invariant("named_milestones")
         ref.invariant("dry_run_read_only")
     ]
 }
