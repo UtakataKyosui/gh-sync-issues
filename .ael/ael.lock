@@ -17,6 +17,15 @@
         }
       }
     },
+    "invariant.project_version_sync": {
+      "verifier_symbols": {
+        "projects_test::TestProjectSync": {
+          "file": "projects_test.go",
+          "signature_hash": "0a7f8494c0c1297bfc4f508100cd37def0889540a4b1d0f40478ed69189b6e6b",
+          "body_hash": "674d5c2148694d8ca1e188d77893d74ba056393ed3e0a6dc40d3bcc71da8bfa8"
+        }
+      }
+    },
     "invariant.stacked_pr_order": {
       "verifier_symbols": {
         "stackorder_test::TestStackedPROrder": {

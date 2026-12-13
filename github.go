@@ -71,6 +71,7 @@ type namedLabel struct{ Name string }
 
 type githubIssue struct {
 	ID        int64
+	NodeID    string `json:"node_id"`
 	ParentURL string `json:"parent_issue_url"`
 	Number    int
 	Title     string

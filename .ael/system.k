@@ -2,6 +2,13 @@ import ael
 import ael.impl
 import ael.ref
 
+ael.Invariant("project_version_sync") {
+    title = "Synchronize Projects v2 items and text fields"
+    category = "consistency"
+    statement = "Push resolves the user or organization project and validates TEXT fields before writing. Existing items are reused, equal field values are not rewritten, and omitted project settings are preserved. Dry-run only previews additions and updates."
+    scope = [ref.component("sync_cli")]
+}
+
 ael.Invariant("stacked_pr_order") {
     title = "Show stacked PR order in the parent issue"
     category = "consistency"
@@ -39,6 +46,7 @@ ael.Component("sync_cli") {
         ref.invariant("named_milestones")
         ref.invariant("sub_issue_sync")
         ref.invariant("stacked_pr_order")
+        ref.invariant("project_version_sync")
         ref.invariant("dry_run_read_only")
     ]
 }

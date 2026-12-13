@@ -114,6 +114,7 @@ type inputIssue struct {
 	parent    string
 	stack     []string
 	milestone string
+	project   *projectSpec
 }
 
 func readIssues(input []byte) (*yaml.Node, []inputIssue, error) {
@@ -169,6 +170,12 @@ func readIssue(node *yaml.Node) (inputIssue, error) {
 				return issue, errors.New("milestone must be a non-empty title")
 			}
 			issue.milestone = name
+		case "project":
+			spec, err := readProject(value)
+			if err != nil {
+				return issue, err
+			}
+			issue.project = spec
 		case "id", "parent":
 			name, ok := value.(string)
 			if !ok || strings.TrimSpace(name) == "" {
@@ -257,6 +264,11 @@ func push(client githubClient, out io.Writer, path string, document *yaml.Node, 
 		return err
 	}
 	related = append(related, stackOrders...)
+	projectOperations, err := prepareProjects(client, issues)
+	if err != nil {
+		return err
+	}
+	related = append(related, projectOperations...)
 	var created []string
 	for i := range issues {
 		issue := &issues[i]
