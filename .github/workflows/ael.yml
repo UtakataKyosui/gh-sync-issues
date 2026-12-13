@@ -1,0 +1,29 @@
+name: AEL drift
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install AEL
+        run: npm install --global @0xff-ai/ael@0.2.0
+      - name: Check AEL bindings and lock
+        env:
+          AEL_BASE: ${{ github.event.pull_request.base.sha }}
+        run: ael check --no-daemon --strict --yes
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Run offline behavior verifiers
+        run: go test -count=1 ./...
